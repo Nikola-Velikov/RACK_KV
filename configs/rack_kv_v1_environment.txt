@@ -7,4 +7,4 @@ safetensors==0.8.0
 torch==2.13.0
 transformers==5.14.1
 psutil==5.9.0
-matplotlib==3.10.0
+matplotlib==3.10.9
