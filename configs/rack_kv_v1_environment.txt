@@ -2,7 +2,7 @@
 # Exact OS/Python/Torch build strings are in each run manifest.
 gmpy2==2.2.1
 numpy==2.1.3
-requests==2.32.3
+requests==2.34.2
 safetensors==0.8.0
 torch==2.13.0
 transformers==5.14.1
