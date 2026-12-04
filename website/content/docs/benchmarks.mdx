@@ -1,0 +1,50 @@
+# Benchmarks
+
+Benchmark claims are drawn from machine-readable data with explicit scope. The updated BAN presentation and its speaker notes are a verified evidence source, registered by SHA-256 in `benchmarks/data/evidence.json`.
+
+## Experimental methodology
+
+The model is Llama-3.1-8B with 32 query heads, 8 KV heads and head dimension 128. Local attention is evaluated in 330 cases with 6,750 candidate block decisions. The full-depth evaluation covers all 32 layers and two 128-token input types under teacher forcing. Arithmetic certificates use 256-bit MPFR directed rounding.
+
+## Storage and reconstruction
+
+In the representative local comparison, mean serialized storage falls from 91.8 kB for Full KV to 56.2 kB for RACK-KV: a 38.8% reduction. Mean local L2 error is 0.00229, the median is 0.00083 and P95 is 0.010. At comparable storage, mean error is 5.2× lower than SnapKV-style and 12.4× lower than Quest-style.
+
+## Geometric profiling
+
+Mean excess of the safe logit cap above the observed block maximum decreases from 23.28 for the spherical bound to 12.36 at rank 2, 8.19 at rank 4 and 1.86 at rank up to 8. Lower is tighter. The frozen rank-8 replay still records 902 skips covering 6,950 tokens, with zero observed theorem violations.
+
+## Compression and combined bounds
+
+Across 330 cases, mean compression error is 0.002152 and P95 is 0.009953. The improved compression bound has mean 0.4978, 32% below the initial 0.7322 mean. After skipping is included, mean observed total local error is 0.003254 and P95 is 0.01029. The combined bound has mean 0.5224 and P95 1.2701. No certified-bound violation was observed.
+
+## Physical GQA omission
+
+The updated experiment at skipping tolerance 0.10 reports a 21.7× higher avoided-decode share than the initial test. Normalized to the earlier reference volume, this is equivalent to 2,170 avoided decodes out of 6,240, or 34.78% less compressed-block reading and decoding. The remaining block work is 65.22% of the reference path.
+
+This is a presentation-verified derived result. The normalized count is not presented as the direct counter value from the earlier test. The earlier 1.6026% subset at tolerance 0.05 remains in the evidence ledger as a separate historical scope.
+
+## Full-depth quality and runtime
+
+With certified RACK-KV, Top-1 agreement with Full KV is 99.0%, perplexity is 29.86 versus 29.83 for Full KV, delta NLL is 0.00095 and mean KL divergence is 0.000195. The Full-KV token remains in every method's Top-5 across the evaluated positions.
+
+The updated experiment reports a 23.14% reduction in total execution time. Runtime reduction, storage reduction and avoided block operations remain separate metrics and must not be substituted for one another.
+
+## Reproduction
+
+The reproduction runners are source-tree tools and are not included in the PyPI wheel. See the [developer documentation](./development/) for the source checkout instructions.
+
+```bash
+python -m experiments.reproduce_v1 --help
+python -m experiments.run_v2_combined_validation --help
+python -m experiments.run_final_physical_controller --help
+```
+
+Model artifacts are user-supplied and version-pinned. The CLI never downloads them implicitly.
+
+The source presentation hash is:
+
+```text
+3bf478c5a3b3ff4a2677b43320d9265c6876b90640ecf3bf31f24503ad026ae4
+```
+

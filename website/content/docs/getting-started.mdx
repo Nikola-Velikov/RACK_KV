@@ -1,0 +1,70 @@
+# Getting started
+
+Install the published package from PyPI, verify the rigorous backend, and run either a block codec operation or a real Llama cache integration.
+
+## Installation
+
+Install the core package for codec and certificate work:
+
+```bash
+pip install rack-kv
+```
+
+For the optional PyTorch and Hugging Face integration, install the Transformers extra:
+
+```bash
+pip install "rack-kv[transformers]"
+```
+
+Verify the installation:
+
+```bash
+rack-kv doctor
+```
+
+The base package includes NumPy and the rigorous MPFR backend. The `[transformers]` extra adds PyTorch, Hugging Face Transformers, Safetensors and Requests. The `[benchmark]` and `[all]` extras are also published for experiment analysis and the full optional runtime dependencies.
+
+## System requirements
+
+Python 3.10–3.13 is supported by package metadata. The rigorous backend is `gmpy2`, backed by MPFR. Certified execution is unavailable—not approximated—if that backend cannot be imported. PyTorch devices follow the model placement; the reference codec performs its block encoding on CPU.
+
+## First codec operation
+
+```python
+import numpy as np
+from rack_kv import encode_block
+
+rng = np.random.default_rng(7)
+keys = rng.normal(size=(8, 128))
+values = rng.normal(size=(8, 128))
+block = encode_block(keys, values, block_start=0, precision=256)
+restored_keys, restored_values = block.decode_block()
+payload = block.serialize()
+```
+
+`payload` contains everything needed to decode this block. It has no dependency on preceding or following blocks.
+
+## First model integration
+
+The following assumes `model` is an already-loaded supported Hugging Face Llama model and `inputs` contains tokenized inputs:
+
+```python
+from rack_kv import RACKKVConfig, optimize_model
+
+config = RACKKVConfig(block_size=8, recent_window=16, certified=False)
+model = optimize_model(model, config=config)
+generated = model.generate(**inputs, max_new_tokens=32)
+```
+
+The verified adapter supports Hugging Face Llama models in compression-only mode. It compresses persistent historical KV state and reconstructs it for the stock attention kernel. It does not claim reduced attention FLOPs or physical payload omission.
+
+## Basic configuration
+
+`block_size` controls independent historical regions. `recent_window` is the minimum exact tail. A partially filled historical block remains exact until it reaches `block_size`; therefore the in-memory staging tail may temporarily contain up to `recent_window + block_size - 1` entries.
+
+Set `certified=True` only for explicit scientific certificate APIs. Passing certified or physical modes to the stock Transformers adapter raises `UnsupportedConfigurationError`.
+
+## Understanding statistics
+
+`RACKKVStats` separates original bytes, serialized payload bytes, metadata bytes, encoded/decoded blocks, logical omissions, physical omissions and payload bytes read. A logical omission never increments a physical counter. Compression-only integration can report representation statistics but no certified omission.
+

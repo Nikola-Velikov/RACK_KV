@@ -1,0 +1,48 @@
+# Troubleshooting
+
+RACK-KV is deliberately strict: an unavailable dependency or unsupported guarantee should be visible instead of silently changing semantics.
+
+## `OptionalDependencyError`
+
+Install the integration extra in the active interpreter:
+
+```bash
+pip install "rack-kv[transformers]"
+```
+
+```python
+import torch
+import transformers
+import safetensors
+```
+
+If `transformers` imports but reports a missing `huggingface_hub`, the environment is partially installed. Reinstall the extra in a clean virtual environment.
+
+## Rigorous backend unavailable
+
+Run `rack-kv doctor --json`. Certified execution requires `gmpy2`; it never substitutes NumPy or float64 certification. Platform wheel availability varies, so use a supported CPython build or install MPFR/GMP development libraries when building locally.
+
+## Unsupported model
+
+The public adapter currently validates `model_type == "llama"`. Mistral, Qwen and custom attention implementations are refused until architecture-specific tests exist. Use the low-level block API with controlled tensors if you are developing a new adapter.
+
+## Certified configuration rejected
+
+This is expected for `optimize_model`. The stock attention path materializes the full reconstructed cache and cannot perform metadata-first omission. Use the explicit certificate, GQA and physical payload modules for trace replay.
+
+## Memory is not lower
+
+During a forward call, the adapter materializes reconstructed historical tensors for stock attention. Persistent block storage may be smaller while peak memory is unchanged or larger. Measure persistent representation, temporary reconstruction and framework allocations separately.
+
+## No speedup
+
+Compression can add CPU transfer and decode cost. The current public adapter does not reduce attention operations. The experimental physical path avoids selected file reads, but a reduction in bytes read is not itself a throughput claim.
+
+## Certificate retains everything
+
+Check tolerance, kept-mass lower bounds, metadata completeness, numerical fallbacks and GQA group coverage. Conservative retention is valid behavior. Do not weaken rounding or let FP64 authorize blocks to increase the skip rate.
+
+## Reproduction hash mismatch
+
+The V1 runners validate configuration and source hashes. A public-facade migration is recorded in `configs/rack_kv_v1_facade_migration.json`; algorithm changes require a new experiment identity rather than editing the old evidence in place.
+

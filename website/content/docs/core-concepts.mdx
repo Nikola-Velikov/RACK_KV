@@ -1,0 +1,46 @@
+# Core concepts
+
+The design starts by separating what must remain exact, what can be stored approximately, and what can be omitted only after a query arrives.
+
+## Transformer attention and cache growth
+
+For a decoder layer, cached keys and values grow linearly with visible context. With $L$ layers, $H_{kv}$ KV heads, head dimension $d$, context $T$ and element width $b$ bytes, baseline storage is
+
+$$2L H_{kv} T d b.$$
+
+RACK-KV manages the historical representation; it does not permanently shorten the model context.
+
+## Historical partitioning
+
+The visible cache is partitioned into complete historical blocks $B_1,\ldots,B_M$ and an exact recent window $R$. Blocks are immutable once formed. An incomplete staging block remains exact.
+
+## Anchor and residual encoding
+
+For a block anchor $a$, a key is reconstructed as $\hat{k}_i=a+s q_i$, where $q_i$ is a stored signed integer residual and $s$ is a scale. Keys and values use separate anchors and scales. The current stable codec uses the first token as anchor.
+
+## Independent serialization
+
+Each block includes its header and payload. The container stores `(offset, length)` entries, so block $m$ can be read with one bounded slice. No delta chain crosses a block boundary.
+
+## Random access
+
+Random access is a representation property, not proof that a runtime avoided I/O. Physical omission occurs only when metadata is available separately and the payload slice is never read.
+
+## Spherical geometry
+
+An anchor $a_m$ and radius $\rho_m$ satisfy $\|\hat{k}_{m,t}-a_m\|\le\rho_m$. Cauchy–Schwarz gives
+
+$$q^\top\hat{k}_{m,t}\le q^\top a_m+\|q\|\rho_m.$$
+
+## Low-rank anisotropic geometry
+
+A rank-$r$ basis preserves query alignment with dominant within-block directions and applies a residual radius only to the orthogonal component. Rank zero recovers a spherical-style residual treatment. This bound is implemented in the V2 path and validated on the frozen flat replay.
+
+## Logical and physical skipping
+
+A logical skip removes a contribution after the relevant data are already present. A physical omission prevents a payload read or decode. Under GQA, one physical KV block serves several query heads; all mapped heads must authorize its omission.
+
+## Metadata-first execution
+
+The physical store opens a compact JSON index before payload access. Certification operates on independent metadata. Only retained block IDs are sought, read and decoded. Counters are attached at the read and decode sites, not inferred from a mask.
+

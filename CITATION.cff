@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use RACK-KV, please cite the software and accompanying paper."
+title: "RACK-KV: Random-Access Sequence-Aware Compression with Certified Attention Skipping"
+type: software
+version: 0.2.0
+authors:
+  - family-names: Velikov
+    given-names: Nikola Vladimirov
+repository-code: "https://github.com/Nikola-Velikov/RACK_KV"
+keywords:
+  - KV cache
+  - Transformer
+  - certified attention
+  - compression
+

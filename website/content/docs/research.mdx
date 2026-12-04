@@ -1,0 +1,43 @@
+# Research
+
+RACK-KV asks whether a long-context Transformer can retain random access to historical KV states while compressing them and certifying query-dependent omission.
+
+## Motivation
+
+KV-cache storage grows linearly with context and layers. Existing compression and eviction methods often trade exactness for memory without a per-query mathematical authorization rule. RACK-KV combines a block-local representation with a conservative local theorem.
+
+## Contributions
+
+1. A sequence-aware anchor/residual codec whose historical blocks remain independently decodable.
+2. Random-access serialization and metadata-first payload retrieval.
+3. Spherical and low-rank anisotropic geometric logit bounds.
+4. An MPFR directed-rounding implementation in which FP64 may reject but never authorize.
+5. Separate compression and skipping certificates with a combined local guarantee.
+6. GQA-aware unanimous physical eligibility and a measured file-backed execution path.
+
+## Scope of guarantees
+
+The certified theorem bounds one attention head’s local output for one query step. The compression certificate extends the comparison from reconstructed-full to original-full attention. Downstream token agreement, perplexity, KL divergence and runtime are measured separately rather than inferred from the theorem.
+
+## Experimental evidence
+
+The updated BAN presentation reports 38.8% lower representative serialized storage, 34.78% less compressed-block reading and decoding in the new experiment, 23.14% lower total execution time, and 99.0% certified Top-1 agreement with Full KV across the evaluated full-depth positions. The 34.78% result is a verified normalized equivalent derived from a 21.7× improvement in avoided-decode share; its derivation is retained in the evidence ledger.
+
+The source presentation and speaker notes are registered with SHA-256 `3bf478c5a3b3ff4a2677b43320d9265c6876b90640ecf3bf31f24503ad026ae4`.
+
+## Paper
+
+The LaTeX source is distributed under `paper/rack_kv_paper/`, including the full skipping proof, codec specification, numerical contract, evidence audit and reproducibility appendix. Generated PDFs are intentionally excluded from the source repository.
+
+## Related work
+
+The paper positions RACK-KV relative to KV quantization, token-selection/eviction methods, query-aware page retrieval and long-context memory systems. Representative comparisons in the research harness are style implementations when an exact external reproduction path was not available; the result tables label that status.
+
+## Citation
+
+Use the repository’s `CITATION.cff`. No license has yet been selected; citation does not grant redistribution rights.
+
+## Acknowledgments
+
+RACK-KV was developed by Nikola Vladimirov Velikov of the Baba Tonka High School of Mathematics in Ruse. The scientific supervisors are Todor Branzov and Suzanne Feimova. The project was presented at the Thirteenth Student Session of the Bulgarian Academy of Sciences. The software separates original research code, generated evidence and product-layer engineering so later work can audit each claim at its source.
+

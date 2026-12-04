@@ -1,0 +1,9 @@
+{
+  "schema": "rack_kv_v1_facade_migration_1",
+  "scope": "public package facade only; no codec, certificate, arithmetic, experiment, or evidence file changed",
+  "path": "rack_kv/__init__.py",
+  "frozen_sha256": "605395649bf0d8a4ed52972cc05e7a466bbabca54cc52e71c8ac1f5f029722e1",
+  "product_facade_sha256": "e04aa8cdf91455af3fb16b312e009507b41376fcccc267148c4ebbf082d05c53",
+  "reason": "Lazy optional dependencies and the stable RACK-KV 0.2 public API.",
+  "scientific_source_archive_sha256": "0c460cb81149ddaec70d0b39ea7523816750cf70c97f7f0ed938ffba1233ee04"
+}

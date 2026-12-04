@@ -7,6 +7,7 @@ logs/
 
 # Local environments and caches
 .venv/
+.venv-*/
 venv/
 __pycache__/
 *.py[cod]
@@ -14,6 +15,11 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .cache/
+dist/
+build/
+website/node_modules/
+website/.next/
+website/out/
 
 # Local model and trace data
 *.safetensors
@@ -37,3 +43,5 @@ __pycache__/
 .env
 .env.*
 private/
+dist-release/
+*.tsbuildinfo

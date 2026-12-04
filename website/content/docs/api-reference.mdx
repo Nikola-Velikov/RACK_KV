@@ -1,0 +1,84 @@
+# API reference
+
+The stable facade contains validated configuration, the V1 block codec, the spherical certificate, statistics, and the optional Llama adapter. Experimental modules remain importable by their explicit paths.
+
+## `RACKKVConfig`
+
+```python
+from rack_kv import RACKKVConfig
+
+config = RACKKVConfig(
+    block_size=8,
+    recent_window=16,
+    representation="v1-int8",
+    anisotropic_rank=8,
+    epsilon=0.05,
+    certified=False,
+    arithmetic_precision=256,
+    omission="none",
+    gqa_unanimous=True,
+    diagnostics=True,
+    execution_mode="compression",
+)
+```
+
+Construction validates positive sizes and tolerance, at least 64 bits of arithmetic precision, and unanimous GQA authorization for physical mode. `certified=True` selects certified execution mode.
+
+## `optimize_model`
+
+Given an already-loaded supported Hugging Face Llama model:
+
+```python
+from rack_kv import RACKKVConfig, optimize_model
+
+model = optimize_model(model, config=RACKKVConfig(block_size=8, recent_window=16))
+```
+
+The function validates its configuration and modifies `generate()` in place to provide `RACKKVCache`. It returns the same model. Raises `OptionalDependencyError`, `UnsupportedModelError`, or `UnsupportedConfigurationError`. Current adapter contract: compression-only, omission `none`.
+
+## `restore_model`
+
+Restores the original bound `generate()` method and removes RACK-KV adapter attributes. Returns the same model.
+
+## `encode_block`
+
+```python
+from rack_kv import encode_block
+
+block = encode_block(keys, values, block_start=0, precision=256)
+```
+
+With finite rank-2 NumPy arrays `keys` and `values` having equal token counts, produces a first-token-anchor V1 block with INT8 residuals and outward-safe spherical metadata.
+
+## `CompressedBlock`
+
+- `decode_block() -> tuple[np.ndarray, np.ndarray]`
+- `serialize() -> bytes`
+- `deserialize(payload, key_dim, value_dim) -> CompressedBlock`
+- `actual_serialized_bytes() -> int`
+
+Serialization is self-contained once key/value dimensions are known from the container.
+
+## Random-access container
+
+`serialize_block_container(blocks)` returns `SerializedBlockContainer`; `.payload_for_block(i)` performs a bounded slice and `.deserialize_block(i)` reconstructs one block. `deserialize_block_container(payload)` validates magic, dimensions, monotonic offsets, overlap, truncation and trailing bytes.
+
+## `certify_progressive_skipping`
+
+The stable certificate accepts a query, exact recent K/V, compressed historical blocks, tolerance, arithmetic precision and certificate mode. It returns `CertificationResult`, including kept/skipped indices, rigorous bound summaries, output estimates, decoded work and fallback messages. No failed or uncertain evaluation authorizes omission.
+
+## `RACKKVStats`
+
+Counters include `original_bytes`, `compressed_payload_bytes`, `metadata_bytes`, blocks encoded/decoded, logical/physical omissions, payload bytes read, certification calls and fallbacks. `representation_bytes` is payload plus metadata.
+
+## Advanced modules
+
+- `rack_kv.anisotropic` — low-rank summaries and flat execution.
+- `rack_kv.compression_certificate` — original-to-reconstructed local bounds.
+- `rack_kv.gqa` — GQA groups, unanimous authorization and projection bounds.
+- `rack_kv.hierarchy` — multi-level metadata traversal.
+- `rack_kv.physical` — indexed payload store and pre-read omission.
+- `rack_kv.rigorous` — directed MPFR primitives.
+
+These are working scientific interfaces, but are not covered by the same stability promise as the top-level facade.
+

@@ -1,0 +1,42 @@
+# User guide
+
+RACK-KV has three intentionally distinct execution contracts: compression-only, rigorously certified components, and experimental research controllers.
+
+## Working with Transformer models
+
+`optimize_model` validates `model.config.model_type == "llama"`, checks GQA metadata, and patches `generate()` to provide `RACKKVCache`. Existing model weights and attention code remain unchanged. `restore_model(model)` removes the patch.
+
+Mistral and Qwen are plausible architectural extension targets, but they are not advertised because this repository does not yet contain verified generation tests for them.
+
+## Hugging Face integration
+
+The cache receives tensors shaped `[batch, kv_heads, tokens, head_dim]`. Once the staging tail exceeds the exact window plus one incomplete block, the oldest complete block is encoded independently. On each stock attention call, historical blocks are reconstructed and concatenated with the exact tail.
+
+This changes persistent representation. Because the full tensor is materialized for stock attention, it does not reduce attention operations and should not be benchmarked as a physical-omission backend.
+
+## KV-cache compression
+
+The V1 representation stores a first-token anchor for keys and values, a block-wide scale, INT8 residuals, and geometric bounds. Serialization includes explicit dimensions and a random-access offset table. The recent tail is never quantized.
+
+## Certified attention skipping
+
+Use `certify_progressive_skipping` for the stable spherical theorem. The fast FP64 path can discard obviously unsafe candidates. Candidates that remain eligible are re-evaluated with outward-directed MPFR operations. The returned result records decoded blocks, skipped blocks, the cumulative bound and fallback state.
+
+Invalid inputs, non-finite arithmetic, absent metadata, or undecidable comparisons retain the relevant block.
+
+## GQA integration
+
+For grouped-query attention, every query head sharing a KV head receives an independent local budget. `certify_gqa_hierarchical_group` intersects authorized regions. `execute_physical_gqa` then checks completeness, all-head representation, MPFR authorization, numerical fallback state, and exact agreement between eligible and non-required sets before reading payloads.
+
+## Tolerance selection
+
+`epsilon` bounds the local reconstructed attention-output perturbation for skipping. It is not a perplexity budget and not a sequence-level guarantee. A total original-to-kept guarantee must also include the compression certificate. Select tolerances using trace replay and downstream model-quality evaluation; do not infer them from one layer.
+
+## CPU and GPU execution
+
+The rigorous reference path is CPU/MPFR. Tensor placement for the Llama cache follows the model, while block encoding transfers complete blocks to CPU. This is correct but not a fused GPU optimization. Measure transfer, decode, certification and attention time separately.
+
+## Performance considerations
+
+Report persistent memory, serialized bytes, metadata overhead, payload bytes actually read, block decodes, certification time, generation latency and model quality as separate measurements. A smaller cache may still be slower. Fewer reads may still execute the same number of attention operations.
+

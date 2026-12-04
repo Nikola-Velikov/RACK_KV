@@ -1,0 +1,49 @@
+# Development
+
+Extensions are welcome when they preserve safe failure, evidence provenance and the separation between representation, certification and execution.
+
+## Repository structure
+
+`rack_kv/` contains the package. Frozen V1 sources are listed in `configs/rack_kv_v1.lock.json`; V2 modules are explicit. `experiments/` holds reproducible runners, `tests/` holds deterministic verification, `benchmarks/data/` holds web-facing evidence, and `website/` is the static Next.js application.
+
+## Build from source
+
+```bash
+python -m pip install -e ".[all,test]"
+python -m build
+python -m twine check dist/*
+```
+
+Build the site with Node 22:
+
+```bash
+cd website
+npm ci
+npm run typecheck
+npm run build
+```
+
+## Run tests
+
+```bash
+python -m pytest -q
+```
+
+Tests cover codec round trips, independent access, container corruption, exact IEEE conversion, interval arithmetic, progressive certification, compression composition, anisotropic bounds, hierarchy, GQA authorization, physical I/O, CLI behavior and a tiny real Llama forward pass.
+
+## Implement a codec
+
+A codec must define a deterministic block boundary, self-contained payload, decode function and byte accounting. Encode-time metadata must be computed from the actual serialized/decoded reconstruction, not from an idealized quantizer. Add random-order decoding and malformed-payload tests.
+
+## Implement a certificate backend
+
+Document exact input conversion and every rounding direction. Provide a reference implementation, adversarial tests around underflow/overflow and equality, and a retention result for all invalid states. Approximate kernels may be prefilters only unless their error is rigorously enclosed.
+
+## Add a model architecture
+
+Implement the current cache/update interface, RoPE/cache-position requirements, beam reorder behavior and the architecture’s attention/GQA mapping. Verify a tiny randomly initialized model forward and generation loop, then a pinned pretrained trace. Do not infer Qwen or Mistral support from Llama support.
+
+## Release process
+
+CI builds wheels and the website. `publish.yml` is manual, uses the protected `pypi` environment and requests an OIDC token only in the publish job. The repository owner must first select a license, configure PyPI Trusted Publishing and authorize a release. No API token belongs in Git.
+

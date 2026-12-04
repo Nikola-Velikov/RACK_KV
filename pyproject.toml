@@ -1,16 +1,81 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
 [project]
-name = "rack-kv-mvp"
-version = "0.1.0"
-description = "Offline RACK-KV MVP prototype with rigorous reference certification."
-requires-python = ">=3.11"
+name = "rack-kv"
+version = "0.2.0"
+description = "Random-access KV-cache compression and certified attention skipping for long-context Transformers"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Nikola Vladimirov Velikov" }]
+keywords = ["transformers", "kv-cache", "compression", "attention", "scientific-computing"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Typing :: Typed",
+]
 dependencies = [
   "gmpy2>=2.2",
   "numpy>=1.26",
-  "requests>=2.31",
-  "safetensors>=0.4",
+]
+
+[project.optional-dependencies]
+transformers = [
   "torch>=2.1",
-  "transformers>=4.44",
+  "transformers>=4.44,<6",
+  "safetensors>=0.4",
+  "requests>=2.31",
+]
+benchmark = ["pandas>=2.1", "psutil>=5.9", "pyyaml>=6.0"]
+test = ["build>=1.2", "pytest>=8.0", "pytest-cov>=5.0"]
+all = [
+  "torch>=2.1",
+  "transformers>=4.44,<6",
+  "safetensors>=0.4",
+  "requests>=2.31",
+  "pandas>=2.1",
+  "psutil>=5.9",
+  "pyyaml>=6.0",
+]
+
+[project.scripts]
+rack-kv = "rack_kv.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Nikola-Velikov/RACK_KV"
+Documentation = "https://github.com/Nikola-Velikov/RACK_KV/tree/main/website"
+Repository = "https://github.com/Nikola-Velikov/RACK_KV.git"
+Issues = "https://github.com/Nikola-Velikov/RACK_KV/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["rack_kv"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/rack_kv",
+  "/pyproject.toml",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/CITATION.cff",
+  "/SECURITY.md",
+  "/LICENSE-STATUS.md",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+  "integration: requires optional Transformer dependencies",
+  "model: requires model assets or network access",
+]
+
+[tool.coverage.run]
+source = ["rack_kv"]
+branch = true

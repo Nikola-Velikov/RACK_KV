@@ -36,7 +36,7 @@
   "schema": "rack_kv_v1_freeze_1",
   "source_archive_sha256": "0c460cb81149ddaec70d0b39ea7523816750cf70c97f7f0ed938ffba1233ee04",
   "source_files": {
-    "rack_kv/__init__.py": "605395649bf0d8a4ed52972cc05e7a466bbabca54cc52e71c8ac1f5f029722e1",
+    "rack_kv/__init__.py": "e04aa8cdf91455af3fb16b312e009507b41376fcccc267148c4ebbf082d05c53",
     "rack_kv/accounting.py": "4a0f3093a15e35a449a19498419c66c2db9f70f32054bc91cd9279207d01b8b4",
     "rack_kv/certificate.py": "78abe4758db5b8c08379bb0d77c9be2df50c894131aa9eba52d94ee3fb34963b",
     "rack_kv/codec.py": "34980daa8cc9ecd38e17050fdf8f556f7899f0e1c6d4ce0a64a06d0fae874320",

@@ -1,0 +1,80 @@
+{
+  "schema": "rack-kv-evidence-2",
+  "updated_from": "RACK-KV_BAN13_with_notes.pptx",
+  "source_sha256": "3bf478c5a3b3ff4a2677b43320d9265c6876b90640ecf3bf31f24503ad026ae4",
+  "source_modified": "2026-11-22T09:10:35Z",
+  "claims": [
+    {
+      "id": "storage-local-error",
+      "status": "presentation-verified",
+      "title_en": "Storage and local error",
+      "title_bg": "Обем и локална грешка",
+      "scope_en": "Representative local-attention comparison from slide 17; serialized storage and Euclidean attention-output error.",
+      "scope_bg": "Представително сравнение на локалното внимание от слайд 17; сериализиран обем и евклидова грешка на изхода на вниманието.",
+      "metrics": {"full_kv_kb": 91.8, "rack_kv_kb": 56.2, "storage_reduction_percent": 38.8, "mean_l2_error": 0.00229, "median_l2_error": 0.00083, "p95_l2_error": 0.01, "error_improvement_vs_snapkv_style": 5.2, "error_improvement_vs_quest_style": 12.4},
+      "source": "RACK-KV_BAN13_with_notes.pptx, slide 17 and speaker notes"
+    },
+    {
+      "id": "anisotropic-tightness",
+      "status": "presentation-verified",
+      "title_en": "Anisotropic certificate tightness",
+      "title_bg": "Стегнатост на анизотропния сертификат",
+      "scope_en": "Mean excess of the safe logit cap above the observed block maximum; lower is tighter.",
+      "scope_bg": "Средно превишение на безопасната горна граница над наблюдавания максимум за блока; по-ниската стойност е по-добра.",
+      "metrics": {"spherical_mean_excess": 23.28, "rank_2_mean_excess": 12.36, "rank_4_mean_excess": 8.19, "rank_up_to_8_mean_excess": 1.86},
+      "source": "RACK-KV_BAN13_with_notes.pptx, slide 18 and speaker notes"
+    },
+    {
+      "id": "combined-local-certificate",
+      "status": "presentation-verified",
+      "title_en": "Compression and combined certificate",
+      "title_bg": "Сертификат за компресията и общата грешка",
+      "scope_en": "330 local-attention cases; compression and skipping are bounded separately and then composed.",
+      "scope_bg": "330 случая на локално внимание; грешките от компресия и пропускане се ограничават поотделно и след това се съставят.",
+      "metrics": {"compression_error_mean_l2": 0.002152, "compression_error_p95_l2": 0.009953, "initial_bound_mean_l2": 0.7322, "improved_bound_mean_l2": 0.4978, "bound_reduction_percent": 32, "combined_error_mean_l2": 0.003254, "combined_error_p95_l2": 0.01029, "combined_bound_mean_l2": 0.5224, "combined_bound_p95_l2": 1.2701, "observed_bound_violations": 0},
+      "source": "RACK-KV_BAN13_with_notes.pptx, slide 19 and speaker notes"
+    },
+    {
+      "id": "physical-omission-new-experiment",
+      "status": "presentation-verified-derived",
+      "title_en": "Physical block work avoided",
+      "title_bg": "Избегната физическа работа по блоковете",
+      "scope_en": "Updated experiment at skipping tolerance 0.10. The 2,170/6,240 count is the normalized equivalent at the earlier reference volume, derived from a 21.7× improvement over the initial avoided-decode share.",
+      "scope_bg": "Актуализиран експеримент при праг 0,10 за грешката от пропускането. Стойността 2 170/6 240 е нормализиран еквивалент при предишния референтен обем, изведен от 21,7 пъти по-висок дял на избегнатите декодирания.",
+      "metrics": {"reference_block_work_percent": 100, "rack_kv_block_work_percent": 65.22, "block_read_decode_reduction_percent": 34.78, "normalized_reference_decodes": 6240, "normalized_avoided_decodes": 2170, "improvement_factor_vs_initial_share": 21.7, "reported_execution_time_reduction_percent": 23.14},
+      "source": "RACK-KV_BAN13_with_notes.pptx, slide 20; derivation and scope in speaker notes"
+    },
+    {
+      "id": "full-model-quality",
+      "status": "presentation-verified",
+      "title_en": "Full-depth prediction quality",
+      "title_bg": "Качество на предсказванията през всички слоеве",
+      "scope_en": "All 32 Llama-3.1-8B layers; two 128-token input types; teacher-forced next-token evaluation.",
+      "scope_bg": "Всички 32 слоя на Llama-3.1-8B; два вида входове по 128 токена; оценяване на следващия токен с подаване на действителната предходна история.",
+      "metrics": {"certified_top1_agreement_percent": 99.0, "compression_only_top1_agreement_percent": 98.4, "uniform_int8_top1_agreement_percent": 97.9, "full_kv_perplexity": 29.83, "certified_perplexity": 29.86, "certified_delta_nll": 0.00095, "certified_mean_kl": 0.000195, "rack_kv_end_of_input_storage_saving_percent": 18.7, "full_kv_token_present_in_top5_percent": 100},
+      "source": "RACK-KV_BAN13_with_notes.pptx, slide 21 and speaker notes"
+    },
+    {
+      "id": "flat-r8-replay",
+      "status": "artifact-verified",
+      "title_en": "Flat rank-8 replay",
+      "title_bg": "Плоско изпълнение с ранг 8",
+      "scope_en": "330 frozen representative attention cases; five representative layers; no new model inference.",
+      "scope_bg": "330 замразени представителни случая на внимание; пет представителни слоя; без ново изпълнение на модела.",
+      "metrics": {"executed_skips": 902, "skipped_tokens": 6950, "cases_with_skip": 234, "mean_skip_error_l2": 0.0016017764389148952, "mean_certificate_bound_l2": 0.024613086371016273, "theorem_violations": 0},
+      "source": "results/rack_kv_v2_step11b_system_evaluation/summary.json",
+      "source_sha256": "435504176d0c0e346531fb7907f965fee697ec31fbd8414f0a22059cc8cd34d3"
+    },
+    {
+      "id": "historical-physical-subset",
+      "status": "historical-artifact-verified",
+      "title_en": "Earlier physical subset",
+      "title_bg": "По-ранна физическа извадка",
+      "scope_en": "Earlier 480/880-group subset at tolerance 0.05, retained as historical evidence and kept separate from the updated experiment.",
+      "scope_bg": "По-ранна извадка с 480 от 880 групи при праг 0,05, запазена като историческо доказателство и отделена от актуализирания експеримент.",
+      "metrics": {"payload_bytes_total": 14501760, "payload_bytes_avoided": 232400, "payload_omission_percent": 1.6026, "decodes_total": 6240, "decodes_avoided": 100, "decode_omission_percent": 1.6026, "max_logical_physical_output_difference": 0.0},
+      "source": "docs/rack_kv_v2_final_report.md and aggregated worker artifacts"
+    }
+  ]
+}
+

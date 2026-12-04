@@ -1,0 +1,72 @@
+# Mathematical foundations
+
+This chapter states the local guarantee implemented by the rigorous reference path and shows how the later compression certificate composes with it.
+
+## Formal setup
+
+Fix one layer, KV head, mapped query head and query step. Let reconstructed entries be partitioned into kept indices $K$ and skipped indices $S$. With logits $s_i=q^\top\hat{k}_i/\sqrt d$, define
+
+$$Z_K=\sum_{i\in K}e^{s_i},\quad Z_S=\sum_{i\in S}e^{s_i},$$
+
+$$N_K=\sum_{i\in K}e^{s_i}\hat v_i,\quad N_S=\sum_{i\in S}e^{s_i}\hat v_i.$$
+
+Then $\hat o_K=N_K/Z_K$ and $\hat o_{full}=(N_K+N_S)/(Z_K+Z_S)$.
+
+## Blockwise mass bounds
+
+If block $m$ contains $n_m$ entries and every reconstructed key lies within radius $\rho_m$ of $a_m$, then
+
+$$U_m=n_m\exp\left(\frac{q^\top a_m+\|q\|\rho_m}{\sqrt d}\right)$$
+
+upper-bounds its unnormalized softmax mass. Summing $U_m$ over skipped blocks yields $U_S$.
+
+## Certified skipping theorem
+
+Assume $Z_S\le U_S$, $Z_K\ge L_K>0$, $\|\hat v_i\|\le\nu_S$ for skipped entries, and $\|\hat o_K\|\le B_K$. Then
+
+$$\|\hat o_{full}-\hat o_K\|\le\frac{U_S}{L_K+U_S}(\nu_S+B_K).$$
+
+### Complete proof
+
+Exact algebra gives
+
+$$\hat o_{full}-\hat o_K=\frac{N_S-Z_S\hat o_K}{Z_K+Z_S}.$$
+
+Taking norms and applying the triangle inequality,
+
+$$\|\hat o_{full}-\hat o_K\|\le\frac{\|N_S\|+Z_S\|\hat o_K\|}{Z_K+Z_S}.$$
+
+Furthermore,
+
+$$\|N_S\|=\left\|\sum_{i\in S}e^{s_i}\hat v_i\right\|\le\sum_{i\in S}e^{s_i}\|\hat v_i\|\le Z_S\nu_S.$$
+
+Substitution yields $Z_S(\nu_S+B_K)/(Z_K+Z_S)$. This expression is increasing in nonnegative $Z_S$ and decreasing in positive $Z_K$, so replacing them with $U_S$ and $L_K$ proves the claim.
+
+## Compression-error certificate
+
+For codec bounds $\|k_i-\hat k_i\|\le\kappa_i$ and $\|v_i-\hat v_i\|\le\eta_i$,
+
+$$|s_i-\hat s_i|\le\delta_i=\|q\|\kappa_i/\sqrt d.$$
+
+Outward exponentials over $[\hat s_i-\delta_i,\hat s_i+\delta_i]$ produce probability intervals. The implementation combines a value term with a simplex-constrained probability term to obtain $E_{comp}$.
+
+## Combined local guarantee
+
+By the triangle inequality,
+
+$$\|o_{exact}-\hat o_{kept}\|\le E_{comp}+E_{skip}.$$
+
+This is still a local attention-output result. Residual connections, subsequent layers and token probabilities are evaluated empirically.
+
+## GQA group analysis
+
+Per-head bounds $b_h$ combine before output projection as $b_{concat}=\sqrt{\sum_h b_h^2}$. A conservative projected group bound multiplies by an outward upper bound on the relevant output-projection norm. Physical eligibility still requires authorization for every mapped head.
+
+## Directed rounding
+
+Binary inputs are first converted to exact rationals. MPFR dot products, norms, exponentials, sums, products and divisions choose lower or upper rounding according to their role. FP64/FMA approximations may only reject candidates. An exception or non-finite interval returns a retention result.
+
+## Complexity
+
+Block indexing has constant dependency depth per addressed block. Codec storage remains linear in context with smaller constants. Certification scales with candidate metadata and precision. Actual attention complexity decreases only for an execution backend that omits certified entries before the attention operation.
+

@@ -1,0 +1,108 @@
+# Справочник за API
+
+Публичният интерфейс отделя стабилните продуктови настройки от изследователските компоненти. Всяка обявена функция има изпълнение и тест.
+
+## `RACKKVConfig`
+
+```python
+from rack_kv import RACKKVConfig
+
+config = RACKKVConfig(
+    block_size=8,
+    recent_window=16,
+    representation="v1-int8",
+    anisotropic_rank=8,
+    epsilon=0.05,
+    arithmetic_precision=256,
+    certified=False,
+    omission="none",
+    gqa_unanimous=True,
+    diagnostics=True,
+    execution_mode="compression",
+)
+```
+
+Обектът е неизменим и валидира стойностите при създаване. Невалиден блоков размер, отрицателен прозорец, неположителен праг, недостатъчна точност или различно от единодушно GQA правило се отхвърлят.
+
+## `optimize_model`
+
+При вече зареден поддържан модел Llama от Hugging Face:
+
+```python
+from rack_kv import RACKKVConfig, optimize_model
+
+model = optimize_model(model, config=RACKKVConfig(block_size=8, recent_window=16))
+```
+
+Функцията свързва генерацията с `RACKKVCache`. Текущият публичен адаптер поддържа режима само с компресия. Ако е поискан невнедрен сертифициран режим, повдига `UnsupportedConfigurationError`.
+
+```python
+from rack_kv import RACKKVConfig, optimize_model
+
+model = optimize_model(
+    model,
+    config=RACKKVConfig(block_size=8, recent_window=16),
+)
+tokens = model.generate(**inputs, max_new_tokens=64)
+```
+
+## `restore_model`
+
+```python
+from rack_kv import restore_model
+
+model = restore_model(model)
+```
+
+Възстановява първоначалния метод `generate` и премахва помощните атрибути на адаптера.
+
+## `RACKKVCache`
+
+Класът реализира интерфейса `transformers.Cache`. Методът `update` приема тензори с ключове и стойности за слой, компресира завършените исторически блокове и връща реконструирания кеш за стандартното внимание.
+
+Важни операции:
+
+- `update(key_states, value_states, layer_idx, cache_kwargs=None)`;
+- `get_seq_length(layer_idx=0)`;
+- `reorder_cache(beam_idx)` при beam search;
+- `reset()`;
+- `stats` за диагностика на блоковете и байтовете.
+
+## Кодек и контейнер
+
+`encode_block` създава независимо възстановим `CompressedBlock`. Той може да се декодира или сериализира самостоятелно; контейнерът с блокове предоставя API за случаен достъп.
+
+```python
+from rack_kv import encode_block
+
+block = encode_block(keys, values, block_start=0)
+restored_keys, restored_values = block.decode_block()
+payload = block.serialize()
+```
+
+## Диагностика
+
+`RACKKVStats` разделя:
+
+- кодирани и декодирани блокове;
+- логически решения за пропускане;
+- физически избегнати прочити;
+- прочетени и избегнати байтове от данните;
+- обем на метаданните;
+- време за сертификата и декодирането.
+
+Нулева стойност означава, че съответното действие не е извършено, а не че е изведено косвено от друг брояч.
+
+## Изключения
+
+| Изключение | Значение |
+|---|---|
+| `RACKKVError` | Основен клас за грешките на библиотеката |
+| `OptionalDependencyError` | Липсва незадължителна зависимост |
+| `CertificationBackendError` | Грешка в строгия backend за сертифициране |
+| `UnsupportedModelError` | Няма проверен адаптер за модела |
+| `UnsupportedConfigurationError` | Публичният адаптер не реализира поискания режим |
+
+## Договори за безопасност
+
+Публичните сертифицирани операции никога не използват FP64 като разрешение. При липсващ backend, невалидни метаданни или непълна GQA група резултатът е грешка или безопасно задържане — никога неразрешено пропускане.
