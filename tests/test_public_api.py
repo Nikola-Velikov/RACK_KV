@@ -11,7 +11,7 @@ from rack_kv.config import ExecutionMode, OmissionMode, RACKKVConfig
 
 
 def test_core_import_does_not_eagerly_import_transformers():
-    assert rack_kv.__version__ == "0.2.0"
+    assert rack_kv.__version__ == "0.2.0.post1"
     assert callable(rack_kv.encode_block)
 
 
@@ -52,7 +52,7 @@ def test_public_container_roundtrip_is_independently_addressable():
 
 def test_cli_info_and_demo(capsys):
     assert main(["info", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out)["version"] == "0.2.0"
+    assert json.loads(capsys.readouterr().out)["version"] == "0.2.0.post1"
     assert main(["demo"]) == 0
     assert json.loads(capsys.readouterr().out)["independently_decodable"] is True
 

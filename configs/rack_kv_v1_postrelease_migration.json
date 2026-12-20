@@ -1,0 +1,11 @@
+{
+  "schema": "rack_kv_v1_facade_postrelease_migration_1",
+  "path": "rack_kv/__init__.py",
+  "previous_release": "0.2.0",
+  "new_release": "0.2.0.post1",
+  "previous_facade_sha256": "e04aa8cdf91455af3fb16b312e009507b41376fcccc267148c4ebbf082d05c53",
+  "new_facade_sha256": "f6ec11d091a76b86bd632578e3e26bbf97971e8c9fb9e59885977c527b6ac3e6",
+  "scope": "Only the __version__ string changes; no codec, certificate, arithmetic, experiment, serialization or evidence file changes.",
+  "previous_migration": "configs/rack_kv_v1_facade_migration.json",
+  "scientific_source_archive_sha256": "0c460cb81149ddaec70d0b39ea7523816750cf70c97f7f0ed938ffba1233ee04"
+}

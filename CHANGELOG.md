@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.2.0 — Unreleased
+## 0.2.0.post1 — Documentation post-release
+
+- Rewrote the PyPI/GitHub README with installation, configuration, runnable codec and local certificate examples, a Llama integration example, scientific methodology, evidence scope, troubleshooting, and reproducibility instructions.
+- Replaced repository-relative links with absolute links that also work in PyPI.
+- Updated package and citation version metadata. No scientific algorithm, certificate arithmetic, serialized format, or benchmark evidence changed.
+- Recorded the version-string-only frozen facade transition without rewriting the previous migration record.
+
+## 0.2.0 — Released
 
 - Added validated configuration, stable API and explicit exceptions.
 - Added optional-dependency boundaries and a real compression-only Llama cache.

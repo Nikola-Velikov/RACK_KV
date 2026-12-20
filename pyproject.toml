@@ -4,9 +4,9 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rack-kv"
-version = "0.2.0"
+version = "0.2.0.post1"
 description = "Random-access KV-cache compression and certified attention skipping for long-context Transformers"
-readme = "README.md"
+readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
 authors = [{ name = "Nikola Vladimirov Velikov" }]
 keywords = ["transformers", "kv-cache", "compression", "attention", "scientific-computing"]
@@ -50,8 +50,10 @@ rack-kv = "rack_kv.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/Nikola-Velikov/RACK_KV"
-Documentation = "https://github.com/Nikola-Velikov/RACK_KV/tree/main/website"
-Repository = "https://github.com/Nikola-Velikov/RACK_KV.git"
+Documentation = "https://github.com/Nikola-Velikov/RACK_KV/tree/main/website/content/docs"
+Changelog = "https://github.com/Nikola-Velikov/RACK_KV/blob/main/CHANGELOG.md"
+"Research evidence" = "https://github.com/Nikola-Velikov/RACK_KV/blob/main/benchmarks/data/evidence.json"
+Repository = "https://github.com/Nikola-Velikov/RACK_KV"
 Issues = "https://github.com/Nikola-Velikov/RACK_KV/issues"
 
 [tool.hatch.build.targets.wheel]

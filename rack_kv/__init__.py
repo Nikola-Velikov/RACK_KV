@@ -26,7 +26,7 @@ from .errors import (
 )
 from .types import DecodeSchedule, ModelGeometry
 
-__version__ = "0.2.0"
+__version__ = "0.2.0.post1"
 
 
 def optimize_model(model, config: RACKKVConfig | None = None):
